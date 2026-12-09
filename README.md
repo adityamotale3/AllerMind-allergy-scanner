@@ -1,4 +1,4 @@
-# SafeBite — AI Allergy & Diet Guard (v1.0 MVP)
+# SAllerMind— AI Allergy & Diet Guard (v1.0 MVP)
 
 **SafeBite** is a full-stack, mobile-first web application that helps people with food allergies and strict dietary lifestyles verify packaged foods and raw ingredient lists in real time. Users save their personal restriction profile, scan product barcodes or paste ingredient labels, and receive an instant **Safe / Unsafe / Incomplete Data** safety verdict backed by a hybrid rule-and-AI engine.
 
