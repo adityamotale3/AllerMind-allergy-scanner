@@ -290,7 +290,7 @@ app.post('/api/scan', authenticate, async function(req, res) {
     const offUrl = 'https://world.openfoodfacts.org/api/v0/product/' + encodeUComponent(cleanCode) + '.json';
     const response = await axios.get(offUrl, {
       timeout: 10000,
-      headers: { 'User-Agent': 'SafeBiteScanner/1.0 (contact@safebite.local)' }
+      headers: { 'User-Agent': 'AllerMindScanner/1.0 (contact@AllerMind.local)' }
     });
 
     const product = response.data && response.data.status === 1 ? response.data.product : null;
