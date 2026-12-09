@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SafeBite | Smart Allergy & Diet Scanner</title>
+  <style>
+    :root { --primary: #0f766e; --primary-light: #ccfbf1; --bg: #f1f5f9; --card: #ffffff; --text: #0f172a; --muted: #64748b; --border: #e2e8f0; }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); display: flex; justify-content: center; min-height: 100vh; }
+    .app-shell { width: 100%; max-width: 440px; background: var(--card); min-height: 100vh; display: flex; flex-direction: column; box-shadow: 0 10px 30px rgba(15,23,42,0.08); position: relative; }
+    header { background: linear-gradient(135deg, #0f766e 0%, #0d9488 100%); color: #fff; padding: 18px 20px; display: flex; justify-content: space-between; align-items: center; }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-icon { width: 32px; height: 32px; background: rgba(255,255,255,0.2); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 16px; }
+    header h1 { margin: 0; font-size: 18px; font-weight: 700; }
+    header p { margin: 0; font-size: 11px; opacity: 0.85; }
+    .logout-btn { background: rgba(255,255,255,0.18); color: #fff; border: 1px solid rgba(255,255,255,0.3); padding: 6px 12px; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer; }
+    main { padding: 20px; flex: 1; padding-bottom: 100px; background: #f8fafc; }
+    .hidden { display: none !important; }
+    .card { background: #fff; border: 1px solid var(--border); border-radius: 16px; padding: 16px; margin-bottom: 16px; box-shadow: 0 2px 8px rgba(15,23,42,0.03); }
+    .card-title { margin: 0 0 10px 0; font-size: 14px; font-weight: 700; display: flex; justify-content: space-between; align-items: center; }
+    input, textarea { width: 100%; padding: 12px 14px; margin-bottom: 12px; border: 1.5px solid var(--border); border-radius: 12px; font-size: 14px; }
+    input:focus, textarea:focus { outline: none; border-color: var(--primary); }
+    button.primary { width: 100%; background: var(--primary); color: #fff; border: none; padding: 13px; border-radius: 12px; font-size: 15px; font-weight: 600; cursor: pointer; }
+    button.secondary { width: 100%; background: #1e293b; color: #fff; border: none; padding: 12px; border-radius: 12px; font-size: 14px; font-weight: 600; cursor: pointer; }
+    button.ghost-btn { width: 100%; margin-top: 8px; background: #f1f5f9; color: var(--text); border: 1px solid var(--border); padding: 10px; border-radius: 12px; font-size: 13px; font-weight: 600; cursor: pointer; }
+    .row { display: flex; gap: 8px; }
+    .row input { margin-bottom: 0; }
+    .row button { width: auto; padding: 0 20px; white-space: nowrap; }
+    #reader { width: 100%; min-height: 220px; border-radius: 12px; overflow: hidden; border: 1.5px dashed var(--border); background: #0f172a; margin-bottom: 10px; }
+    .scanner-note { font-size: 12px; color: var(--muted); margin: 0 0 12px 0; }
+    .profile-strip { background: #f0fdfa; border: 1px solid #99f6e4; border-radius: 12px; padding: 10px 14px; margin-bottom: 16px; font-size: 12px; color: #115e59; display: flex; justify-content: space-between; align-items: center; }
+    .chip { display: inline-block; background: #fff; border: 1.5px solid var(--border); padding: 7px 13px; border-radius: 99px; font-size: 13px; font-weight: 500; margin: 4px 4px 4px 0; cursor: pointer; }
+    .chip.active { background: var(--primary-light); border-color: var(--primary); color: var(--primary); font-weight: 600; }
+    .tag { display: inline-flex; align-items: center; background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; padding: 7px 13px; border-radius: 99px; font-size: 13px; font-weight: 600; margin: 4px 6px 4px 0; }
+    .tag span { margin-left: 8px; cursor: pointer; font-weight: 800; }
+    .sample-link { font-size: 11px; color: var(--primary); background: var(--primary-light); padding: 3px 8px; border-radius: 6px; cursor: pointer; font-weight: 600; border: none; }
+    .verdict { padding: 18px; border-radius: 16px; margin-top: 16px; font-size: 14px; line-height: 1.5; }
+    .verdict-header { font-size: 16px; font-weight: 800; margin-bottom: 6px; }
+    .safe { background: #ecfdf5; border: 1.5px solid #6ee7b7; color: #065f46; }
+    .unsafe { background: #fef2f2; border: 1.5px solid #fca5a5; color: #991b1b; }
+    .warn { background: #fffbeb; border: 1.5px solid #fcd34d; color: #92400e; }
+    .history-item { padding: 14px; background: #fff; border: 1px solid var(--border); border-radius: 14px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
+    .badge { padding: 5px 10px; border-radius: 8px; font-size: 11px; font-weight: 700; }
+    footer { position: fixed; bottom: 0; width: 100%; max-width: 440px; background: #fff; border-top: 1px solid var(--border); z-index: 10; }
+    .disclaimer { font-size: 10px; text-align: center; color: var(--muted); background: #f8fafc; padding: 5px; margin: 0; border-bottom: 1px solid var(--border); }
+    nav { display: grid; grid-template-columns: repeat(3, 1fr); }
+    nav button { background: none; border: none; padding: 10px 0 12px; font-weight: 600; color: var(--muted); cursor: pointer; font-size: 12px; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+    nav button.active { color: var(--primary); }
+    nav svg { width: 20px; height: 20px; }
+  </style>
+</head>
+<body>
+<div class="app-shell">
+  <header>
+    <div class="brand"><div class="brand-icon">SB</div><div><h1>SafeBite</h1><p>AI Allergy & Diet Guard</p></div></div>
+    <button id="logoutBtn" type="button" class="logout-btn hidden" onclick="logout()">Log Out</button>
+  </header>
+
+  <main id="authView" style="display:flex; flex-direction:column; justify-content:center;">
+    <div class="card" style="padding: 24px;">
+      <h2 id="authTitle" style="margin:0 0 6px 0; text-align:center; font-size:20px;">Welcome Back</h2>
+      <p id="authSub" style="margin:0 0 20px 0; text-align:center; font-size:13px; color:var(--muted);">Sign in to access your saved allergy profile</p>
+      <input id="nameInput" type="text" placeholder="Full Name" class="hidden" />
+      <input id="emailInput" type="email" placeholder="Email Address" />
+      <input id="passInput" type="password" placeholder="Password" />
+      <div id="authMsg" style="font-size:12px; color:#991b1b; margin-bottom:10px; min-height:16px; text-align:center;"></div>
+      <button type="button" id="authSubmitBtn" class="primary" onclick="submitAuth()">Continue</button>
+      <p style="text-align:center; font-size:13px; margin:16px 0 0 0;">
+        <button type="button" id="toggleAuthText" onclick="toggleAuthMode()" style="background:none; border:none; color:var(--primary); font-weight:600; cursor:pointer; font-size:13px;">New to SafeBite? Create Account</button>
+      </p>
+    </div>
+  </main>
+
+  <main id="appView" class="hidden">
+    <div class="profile-strip">
+      <span><strong>Protecting:</strong> <span id="activeSummary">None set</span></span>
+      <button type="button" onclick="switchTab('allergies')" style="background:none; border:none; color:var(--primary); font-weight:700; font-size:12px; cursor:pointer;">Edit</button>
+    </div>
+
+    <section id="tab-scan">
+      <div class="card">
+        <div class="card-title"><span>Live Barcode Scanner</span><button type="button" class="sample-link" onclick="fillSampleBarcode()">Try Nutella Sample</button></div>
+        <div id="reader"></div>
+        <p id="scannerStatus" class="scanner-note">Point camera at a barcode, or enter a code manually below.</p>
+        <button id="rescanBtn" type="button" class="ghost-btn hidden" onclick="startCameraScanner()">Scan Another Barcode</button>
+        <div class="row" style="margin-top:10px;">
+          <input id="barcodeInput" type="text" placeholder="Enter product barcode..." />
+          <button type="button" class="primary" onclick="scanBarcode()">Check</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>Ingredient Label Check</span><button type="button" class="sample-link" onclick="fillSampleText()">Try Sample Text</button></div>
+        <textarea id="rawIngredients" rows="3" placeholder="Paste or type ingredients (e.g. Milk, Ghee, Whey, Sugar)..."></textarea>
+        <button type="button" class="secondary" onclick="checkIngredientsText()">Analyze Ingredients with AI</button>
+      </div>
+
+      <div id="verdictBox"></div>
+    </section>
+
+    <section id="tab-allergies" class="hidden">
+      <div class="card"><h3 class="card-title">Quick-Add Allergies & Diets</h3><div id="commonChips"></div></div>
+      <div class="card"><h3 class="card-title">Add Custom Restriction</h3><div class="row"><input id="customAllergen" type="text" placeholder="e.g. Milk product, Vegan, Sesame..." /><button type="button" class="primary" onclick="addCustomAllergen()">Add</button></div></div>
+      <div class="card"><h3 class="card-title">Your Active Profile</h3><div id="activeAllergens"></div></div>
+    </section>
+
+    <section id="tab-history" class="hidden">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;"><h3 style="margin:0; font-size:16px;">Recent Barcode Scans</h3><button type="button" class="sample-link" onclick="loadHistory()">Refresh</button></div>
+      <div id="historyList"></div>
+    </section>
+  </main>
+
+  <footer id="navFooter" class="hidden">
+    <p class="disclaimer">Always verify physical product packaging before consuming.</p>
+    <nav>
+      <button type="button" id="nav-scan" class="active" onclick="switchTab('scan')"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 7V5a2 2 0 012-2h2m10 0h2a2 2 0 012 2v2m0 10v2a2 2 0 01-2 2h-2M7 21H5a2 2 0 01-2-2v-2M7 12h10"/></svg><span>Scan</span></button>
+      <button type="button" id="nav-allergies" onclick="switchTab('allergies')"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg><span>Profile</span></button>
+      <button type="button" id="nav-history" onclick="switchTab('history')"><svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg><span>History</span></button>
+    </nav>
+  </footer>
+</div>
+
+<script src="/html5-qrcode.min.js" onerror="this.onerror=null;this.src='https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js';"></script>
+<script>
+  let isSignup = false;
+  let token = localStorage.getItem('token');
+  let userAllergens = JSON.parse(localStorage.getItem('allergens') || '[]');
+  let qrScanner = null;
+  let scannerActive = false;
+  let mediaStream = null;
+  let scanLoopId = null;
+
+  const COMMON = ['Dairy', 'Vegan', 'Peanuts', 'Tree Nuts', 'Gluten', 'Soy', 'Eggs', 'Shellfish', 'Sesame'];
+
+  function setAuthMsg(msg, isError = true) {
+    const el = document.getElementById('authMsg');
+    if (!el) return;
+    el.style.color = isError ? '#991b1b' : '#065f46';
+    el.innerText = msg || '';
+  }
+
+  function toggleAuthMode() {
+    isSignup = !isSignup;
+    setAuthMsg('');
+    document.getElementById('authTitle').innerText = isSignup ? 'Create Account' : 'Welcome Back';
+    document.getElementById('authSub').innerText = isSignup ? 'Set up your personal allergy shield' : 'Sign in to access your saved allergy profile';
+    document.getElementById('nameInput').classList.toggle('hidden', !isSignup);
+    document.getElementById('toggleAuthText').innerText = isSignup ? 'Already have an account? Sign In' : 'New to SafeBite? Create Account';
+  }
+
+  async function submitAuth() {
+    const btn = document.getElementById('authSubmitBtn');
+    const name = document.getElementById('nameInput').value.trim();
+    const email = document.getElementById('emailInput').value.trim();
+    const password = document.getElementById('passInput').value;
+
+    setAuthMsg('');
+    if (!email || !password) {
+      setAuthMsg('Please enter both email and password.');
+      return;
+    }
+
+    try {
+      if (btn) {
+        btn.disabled = true;
+        btn.innerText = 'Please wait...';
+      }
+
+      const endpoint = isSignup ? '/api/auth/signup' : '/api/auth/login';
+      const payload = isSignup ? { name, email, password } : { email, password };
+
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json().catch(() => ({}));
+
+      if (!res.ok) {
+        setAuthMsg(data.error || data.message || ('Authentication failed (' + res.status + ')'));
+        return;
+      }
+
+      if (isSignup) {
+        toggleAuthMode();
+        setAuthMsg('Account created! Please sign in now.', false);
+      } else if (!data.token) {
+        setAuthMsg('Login succeeded, but no token was returned.');
+      } else {
+        token = data.token;
+        userAllergens = data.user?.allergens || [];
+        localStorage.setItem('token', token);
+        localStorage.setItem('allergens', JSON.stringify(userAllergens));
+        showApp();
+      }
+    } catch (err) {
+      setAuthMsg('Cannot connect to server. Make sure node backend.js is running.');
+    } finally {
+      if (btn) {
+        btn.disabled = false;
+        btn.innerText = 'Continue';
+      }
+    }
+  }
+
+  async function showApp() {
+    document.getElementById('authView').classList.add('hidden');
+    document.getElementById('appView').classList.remove('hidden');
+    document.getElementById('navFooter').classList.remove('hidden');
+    document.getElementById('logoutBtn').classList.remove('hidden');
+    renderAllergens();
+    startCameraScanner();
+  }
+
+  async function logout() {
+    await stopCameraScanner();
+    localStorage.clear();
+    location.reload();
+  }
+
+  async function switchTab(tab) {
+    ['scan', 'allergies', 'history'].forEach(t => {
+      document.getElementById('tab-' + t).classList.add('hidden');
+      document.getElementById('nav-' + t).classList.remove('active');
+    });
+    document.getElementById('tab-' + tab).classList.remove('hidden');
+    document.getElementById('nav-' + tab).classList.add('active');
+
+    if (tab === 'scan') {
+      startCameraScanner();
+    } else {
+      await stopCameraScanner();
+      if (tab === 'history') loadHistory();
+    }
+  }
+
+  async function startCameraScanner() {
+    const statusEl = document.getElementById('scannerStatus');
+    const rescanBtn = document.getElementById('rescanBtn');
+    const readerEl = document.getElementById('reader');
+
+    if (scannerActive) return;
+
+    if (typeof Html5QrcodeScanner !== 'undefined') {
+      rescanBtn.classList.add('hidden');
+      statusEl.innerText = 'Starting camera... allow camera permission if prompted.';
+      qrScanner = new Html5QrcodeScanner('reader', { fps: 10, qrbox: { width: 250, height: 140 } }, false);
+      scannerActive = true;
+      qrScanner.render(async (decodedText) => {
+        if (!scannerActive) return;
+        await stopCameraScanner();
+        document.getElementById('barcodeInput').value = decodedText;
+        rescanBtn.classList.remove('hidden');
+        statusEl.innerText = 'Scanned barcode: ' + decodedText;
+        runBarcodeScan(decodedText);
+      }, () => {});
+      return;
+    }
+
+    if (!('BarcodeDetector' in window) || !navigator.mediaDevices) {
+      statusEl.innerText = 'Camera scanner unavailable offline. Use manual barcode entry below.';
+      return;
+    }
+
+    try {
+      rescanBtn.classList.add('hidden');
+      statusEl.innerText = 'Starting native camera scanner...';
+      mediaStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+      readerEl.innerHTML = '<video id="nativeVideo" autoplay playsinline style="width:100%; display:block;"></video>';
+      const video = document.getElementById('nativeVideo');
+      video.srcObject = mediaStream;
+      scannerActive = true;
+
+      const detector = new BarcodeDetector({ formats: ['ean_13', 'ean_8', 'upc_a', 'upc_e', 'code_128'] });
+      const detectFrame = async () => {
+        if (!scannerActive) return;
+        try {
+          const codes = await detector.detect(video);
+          if (codes.length > 0) {
+            const code = codes[0].rawValue;
+            await stopCameraScanner();
+            document.getElementById('barcodeInput').value = code;
+            rescanBtn.classList.remove('hidden');
+            statusEl.innerText = 'Scanned barcode: ' + code;
+            runBarcodeScan(code);
+            return;
+          }
+        } catch (e) {}
+        scanLoopId = requestAnimationFrame(detectFrame);
+      };
+      scanLoopId = requestAnimationFrame(detectFrame);
+    } catch (err) {
+      statusEl.innerText = 'Camera access denied or unavailable. Use manual barcode entry below.';
+    }
+  }
+
+  async function stopCameraScanner() {
+    scannerActive = false;
+    if (scanLoopId) {
+      cancelAnimationFrame(scanLoopId);
+      scanLoopId = null;
+    }
+    if (mediaStream) {
+      mediaStream.getTracks().forEach(t => t.stop());
+      mediaStream = null;
+    }
+    if (qrScanner) {
+      try { await qrScanner.clear(); } catch (err) {}
+      qrScanner = null;
+    }
+  }
+
+  function renderAllergens() {
+    document.getElementById('activeSummary').innerText = userAllergens.length ? userAllergens.join(', ') : 'None set (tap Edit)';
+    document.getElementById('commonChips').innerHTML = COMMON.map(a => {
+      const isSelected = userAllergens.some(u => u.toLowerCase() === a.toLowerCase());
+      return '<span class="chip ' + (isSelected ? 'active' : '') + '" onclick="updateAllergen(\'' + a.replace(/'/g, "\\'") + '\', \'add\')">' + (isSelected ? '✓ ' : '+ ') + a + '</span>';
+    }).join('');
+    document.getElementById('activeAllergens').innerHTML = userAllergens.length
+      ? userAllergens.map(a => '<span class="tag">' + a + ' <span onclick="updateAllergen(\'' + a.replace(/'/g, "\\'") + '\', \'remove\')">&times;</span></span>').join('')
+      : '<p style="font-size:13px; color:#94a3b8; margin:0;">No allergies or diets selected yet.</p>';
+  }
+
+  function addCustomAllergen() {
+    const input = document.getElementById('customAllergen');
+    const val = input.value.trim();
+    if (!val) return;
+    updateAllergen(val, 'add');
+  }
+
+  async function updateAllergen(allergen, action) {
+    if (!allergen) return;
+    const res = await fetch('/api/users/allergens', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+      body: JSON.stringify({ allergen: allergen.trim(), action })
+    });
+    const data = await res.json();
+    if (res.ok) {
+      userAllergens = data.allergens || [];
+      localStorage.setItem('allergens', JSON.stringify(userAllergens));
+      document.getElementById('customAllergen').value = '';
+      renderAllergens();
+    } else {
+      alert(data.error || 'Could not update allergens.');
+    }
+  }
+
+  function fillSampleBarcode() { document.getElementById('barcodeInput').value = '3017620422003'; }
+  function fillSampleText() { document.getElementById('rawIngredients').value = 'Sugar, Palm Oil, Hazelnuts, Skim Milk Powder, Cocoa, Whey Powder, Soy Lecithin'; }
+
+  async function scanBarcode() {
+    const barcode = document.getElementById('barcodeInput').value.trim();
+    if (!barcode) return alert('Enter a barcode first.');
+    await runBarcodeScan(barcode);
+  }
+
+  async function runBarcodeScan(barcode) {
+    document.getElementById('verdictBox').innerHTML = '<div class="card" style="text-align:center; color:#64748b; font-size:13px;">Scanning product & running AI check...</div>';
+    try {
+      const res = await fetch('/api/scan', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+        body: JSON.stringify({ barcode })
+      });
+      renderVerdict(await res.json());
+    } catch (err) {
+      renderVerdict({ error: 'Network error while scanning barcode.' });
+    }
+  }
+
+  async function checkIngredientsText() {
+    const text = document.getElementById('rawIngredients').value.trim();
+    if (!text) return alert('Paste some ingredients first.');
+    document.getElementById('verdictBox').innerHTML = '<div class="card" style="text-align:center; color:#64748b; font-size:13px;">Analyzing ingredients with AI...</div>';
+    try {
+      const res = await fetch('/api/check-text', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+        body: JSON.stringify({ text })
+      });
+      renderVerdict(await res.json());
+    } catch (err) {
+      renderVerdict({ error: 'Network error while analyzing ingredients.' });
+    }
+  }
+
+  function renderVerdict(data) {
+    const box = document.getElementById('verdictBox');
+    if (data.error) box.innerHTML = '<div class="verdict warn"><div class="verdict-header">Notice</div>' + data.error + '</div>';
+    else if (data.verdict === 'UNSAFE') box.innerHTML = '<div class="verdict unsafe"><div class="verdict-header">UNSAFE — DO NOT CONSUME</div><div><strong>Flagged:</strong> ' + (data.flaggedAllergens || []).join(', ') + '</div>' + (data.productName ? '<div style="margin-top:6px; font-size:12px; opacity:0.85;">Product: ' + data.productName + '</div>' : '') + '</div>';
+    else if (data.verdict === 'UNKNOWN') box.innerHTML = '<div class="verdict warn"><div class="verdict-header">Incomplete Data</div>' + (data.message || 'Unable to verify product ingredients.') + '</div>';
+    else box.innerHTML = '<div class="verdict safe"><div class="verdict-header">SAFE TO CONSUME</div><div>No tracked allergens or dietary conflicts found.</div>' + (data.productName ? '<div style="margin-top:6px; font-size:12px; opacity:0.85;">Product: ' + data.productName + '</div>' : '') + '</div>';
+  }
+
+  async function loadHistory() {
+    const res = await fetch('/api/history', { headers: { 'Authorization': 'Bearer ' + token } });
+    const data = await res.json();
+    const items = Array.isArray(data) ? data : (data.history || []);
+    document.getElementById('historyList').innerHTML = items.length
+      ? items.map(item => '<div class="history-item"><div><strong style="font-size:14px;">' + (item.productName || item.barcode || 'Unknown Product') + '</strong><br><small style="color:#64748b;">' + (item.timestamp ? new Date(item.timestamp).toLocaleDateString() : '') + '</small></div><span class="badge" style="' + (item.isSafe ? 'background:#dcfce7;color:#166534;' : 'background:#fee2e2;color:#991b1b;') + '">' + (item.isSafe ? 'SAFE' : 'UNSAFE') + '</span></div>').join('')
+      : '<div class="card" style="text-align:center; color:#94a3b8; font-size:13px;">No barcode scans recorded yet.</div>';
+  }
+
+  if (token) showApp();
+</script>
