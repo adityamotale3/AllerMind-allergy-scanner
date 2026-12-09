@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SafeBite | Smart Allergy & Diet Scanner</title>
+  <title>AllerMind | Smart Allergy & Diet Scanner</title>
   <style>
     :root { --primary: #0f766e; --primary-light: #ccfbf1; --bg: #f1f5f9; --card: #ffffff; --text: #0f172a; --muted: #64748b; --border: #e2e8f0; }
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
@@ -53,7 +53,7 @@
 <body>
 <div class="app-shell">
   <header>
-    <div class="brand"><div class="brand-icon">SB</div><div><h1>SafeBite</h1><p>AI Allergy & Diet Guard</p></div></div>
+    <div class="brand"><div class="brand-icon">SB</div><div><h1>AllerMind</h1><p>AI Allergy & Diet Guard</p></div></div>
     <button id="logoutBtn" type="button" class="logout-btn hidden" onclick="logout()">Log Out</button>
   </header>
 
@@ -67,7 +67,7 @@
       <div id="authMsg" style="font-size:12px; color:#991b1b; margin-bottom:10px; min-height:16px; text-align:center;"></div>
       <button type="button" id="authSubmitBtn" class="primary" onclick="submitAuth()">Continue</button>
       <p style="text-align:center; font-size:13px; margin:16px 0 0 0;">
-        <button type="button" id="toggleAuthText" onclick="toggleAuthMode()" style="background:none; border:none; color:var(--primary); font-weight:600; cursor:pointer; font-size:13px;">New to SafeBite? Create Account</button>
+        <button type="button" id="toggleAuthText" onclick="toggleAuthMode()" style="background:none; border:none; color:var(--primary); font-weight:600; cursor:pointer; font-size:13px;">New to AllerMind? Create Account</button>
       </p>
     </div>
   </main>
@@ -146,7 +146,7 @@
     document.getElementById('authTitle').innerText = isSignup ? 'Create Account' : 'Welcome Back';
     document.getElementById('authSub').innerText = isSignup ? 'Set up your personal allergy shield' : 'Sign in to access your saved allergy profile';
     document.getElementById('nameInput').classList.toggle('hidden', !isSignup);
-    document.getElementById('toggleAuthText').innerText = isSignup ? 'Already have an account? Sign In' : 'New to SafeBite? Create Account';
+    document.getElementById('toggleAuthText').innerText = isSignup ? 'Already have an account? Sign In' : 'New to AllerMind? Create Account';
   }
 
   async function submitAuth() {
